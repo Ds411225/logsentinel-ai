@@ -5,6 +5,7 @@ import asyncio
 import logging
 import os
 from collections import deque
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
@@ -32,7 +33,6 @@ LOG_VOLUME = Gauge("logsentinel_log_volume", "Logs na janela", ["service"])
 
 detector = AnomalyDetector()
 recent: deque[dict] = deque(maxlen=50)
-app = FastAPI(title="LogSentinel AI - anomaly service")
 
 
 async def loop() -> None:
@@ -58,9 +58,14 @@ async def loop() -> None:
         await asyncio.sleep(INTERVAL_SECONDS)
 
 
-@app.on_event("startup")
-async def start() -> None:
-    asyncio.create_task(loop())
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(loop())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="LogSentinel AI - anomaly service", lifespan=lifespan)
 
 
 @app.get("/health")
