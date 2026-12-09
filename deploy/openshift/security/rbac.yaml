@@ -1,0 +1,24 @@
+# Papel somente leitura para o time de SRE consultar o namespace
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sre-readonly
+  namespace: logsentinel
+rules:
+  - apiGroups: ["", "apps", "kafka.strimzi.io", "elasticsearch.k8s.elastic.co"]
+    resources: ["pods", "pods/log", "services", "deployments", "kafkas", "kafkatopics", "elasticsearches"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-readonly
+  namespace: logsentinel
+subjects:
+  - kind: Group
+    name: sre
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: sre-readonly
+  apiGroup: rbac.authorization.k8s.io

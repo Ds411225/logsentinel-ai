@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: logsentinel-alerts
+  namespace: logsentinel
+spec:
+  groups:
+    - name: logsentinel
+      rules:
+        - alert: LogAnomalyDetected
+          expr: increase(logsentinel_anomalies_total[5m]) > 0
+          labels: {severity: warning}
+          annotations:
+            summary: "Anomalia nos logs do serviço {{ $labels.service }}"
+        - alert: HighErrorRate
+          expr: logsentinel_error_rate > 0.10
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "Taxa de erro acima de 10% em {{ $labels.service }}"
+        - alert: KafkaConsumerLagHigh
+          expr: sum by (consumergroup) (kafka_consumergroup_lag) > 10000
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "Lag alto no consumer group {{ $labels.consumergroup }}"

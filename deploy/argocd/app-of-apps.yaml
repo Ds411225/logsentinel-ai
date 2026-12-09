@@ -1,0 +1,39 @@
+# OpenShift GitOps (ArgoCD): aplica todo o diretório deploy/openshift e o chart do serviço de IA
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: logsentinel-platform
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ds411225/logsentinel-ai.git
+    targetRevision: main
+    path: deploy/openshift
+    directory:
+      recurse: true
+      exclude: "logging/fluent-bit-values.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: logsentinel-ai-anomaly
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ds411225/logsentinel-ai.git
+    targetRevision: main
+    path: charts/ai-anomaly
+    helm:
+      releaseName: ai-anomaly
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: logsentinel
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

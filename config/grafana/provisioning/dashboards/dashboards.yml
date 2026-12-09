@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: logsentinel
+    folder: LogSentinel AI
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

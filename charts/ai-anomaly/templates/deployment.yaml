@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: ai-anomaly
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ai-anomaly
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ai-anomaly
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: ai-anomaly
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: ES_URL
+              value: {{ .Values.elasticsearch.url | quote }}
+            - name: ES_INDEX
+              value: {{ .Values.elasticsearch.index | quote }}
+            - name: ES_USER
+              value: elastic
+            - name: ES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.elasticsearch.userSecret }}
+                  key: elastic
+            - name: ES_CA_CERT
+              value: /etc/es-ca/ca.crt
+            - name: WINDOW_SECONDS
+              value: {{ .Values.detector.windowSeconds | quote }}
+            - name: INTERVAL_SECONDS
+              value: {{ .Values.detector.intervalSeconds | quote }}
+            {{- if .Values.llm.enabled }}
+            - name: LLM_API_URL
+              value: {{ .Values.llm.url | quote }}
+            - name: LLM_MODEL
+              value: {{ .Values.llm.model | quote }}
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.llm.apiKeySecret }}
+                  key: key
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 15
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: es-ca
+              mountPath: /etc/es-ca
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: es-ca
+          secret:
+            secretName: {{ .Values.elasticsearch.caSecret }}
+        - name: tmp
+          emptyDir: {}

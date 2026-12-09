@@ -1,0 +1,24 @@
+groups:
+  - name: logsentinel
+    rules:
+      - alert: LogAnomalyDetected
+        expr: increase(logsentinel_anomalies_total[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Anomalia nos logs do serviço {{ $labels.service }}"
+          description: "A IA detectou comportamento fora do padrão. Veja GET /anomalies no ai-anomaly para o resumo."
+      - alert: HighErrorRate
+        expr: logsentinel_error_rate > 0.10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taxa de erro acima de 10% em {{ $labels.service }}"
+      - alert: HighP95Latency
+        expr: logsentinel_p95_latency_ms > 800
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência p95 acima de 800 ms em {{ $labels.service }}"

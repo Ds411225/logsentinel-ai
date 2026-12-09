@@ -1,0 +1,4 @@
+aws_region        = "us-east-1"
+cluster_name      = "logsentinel"
+openshift_version = "4.17.3"
+replicas          = 3

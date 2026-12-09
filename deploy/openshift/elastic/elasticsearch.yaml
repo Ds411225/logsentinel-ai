@@ -1,0 +1,39 @@
+# Requer o operador ECK (Elastic Cloud on Kubernetes)
+apiVersion: elasticsearch.k8s.elastic.co/v1
+kind: Elasticsearch
+metadata:
+  name: logs
+  namespace: logsentinel
+spec:
+  version: 8.15.3
+  nodeSets:
+    - name: default
+      count: 3
+      config:
+        node.store.allow_mmap: false
+      volumeClaimTemplates:
+        - metadata:
+            name: elasticsearch-data
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 100Gi
+      podTemplate:
+        spec:
+          containers:
+            - name: elasticsearch
+              resources:
+                requests: {cpu: "1", memory: 4Gi}
+                limits: {memory: 4Gi}
+---
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: logs
+  namespace: logsentinel
+spec:
+  version: 8.15.3
+  count: 1
+  elasticsearchRef:
+    name: logs

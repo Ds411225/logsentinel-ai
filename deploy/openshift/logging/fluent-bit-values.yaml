@@ -1,0 +1,35 @@
+# helm repo add fluent https://fluent.github.io/helm-charts
+# helm install fluent-bit fluent/fluent-bit -n logsentinel -f fluent-bit-values.yaml
+# No OpenShift, o DaemonSet precisa da SCC "privileged" para ler /var/log dos nós:
+#   oc adm policy add-scc-to-user privileged -z fluent-bit -n logsentinel
+config:
+  inputs: |
+    [INPUT]
+        Name              tail
+        Path              /var/log/containers/*_logsentinel-apps_*.log
+        Tag               app.*
+        multiline.parser  cri
+        Mem_Buf_Limit     20MB
+  filters: |
+    [FILTER]
+        Name         kubernetes
+        Match        app.*
+        Merge_Log    On
+        Keep_Log     Off
+  outputs: |
+    [OUTPUT]
+        Name        kafka
+        Match       app.*
+        Brokers     logs-kafka-bootstrap.logsentinel.svc:9093
+        Topics      app-logs
+        Format      json
+        rdkafka.security.protocol  ssl
+        rdkafka.ssl.ca.location    /etc/kafka-ca/ca.crt
+extraVolumes:
+  - name: kafka-ca
+    secret:
+      secretName: logs-cluster-ca-cert
+extraVolumeMounts:
+  - name: kafka-ca
+    mountPath: /etc/kafka-ca
+    readOnly: true

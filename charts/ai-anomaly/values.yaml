@@ -1,0 +1,29 @@
+image:
+  repository: ghcr.io/ds411225/logsentinel-ai-anomaly
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1   # o histórico do detector fica em memória: mantenha 1 réplica
+
+elasticsearch:
+  url: https://logs-es-http.logsentinel.svc:9200
+  index: logs-*
+  userSecret: logs-es-elastic-user   # secret criado pelo ECK
+  caSecret: logs-es-http-certs-public
+
+detector:
+  windowSeconds: 60
+  intervalSeconds: 30
+
+llm:
+  enabled: false
+  url: https://api.openai.com/v1/chat/completions
+  model: gpt-4o-mini
+  apiKeySecret: llm-api-key   # kubectl create secret generic llm-api-key --from-literal=key=...
+
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 512Mi}
+
+serviceMonitor:
+  enabled: true

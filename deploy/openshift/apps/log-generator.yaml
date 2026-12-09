@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-generator
+  namespace: logsentinel-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: log-generator}
+  template:
+    metadata:
+      labels: {app: log-generator}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: generator
+          image: ghcr.io/ds411225/logsentinel-log-generator:latest
+          env:
+            - {name: RATE_PER_SEC, value: "20"}
+            - {name: CHAOS_EVERY, value: "300"}
+            - {name: CHAOS_DURATION, value: "60"}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}

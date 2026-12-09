@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ai-anomaly
+description: Serviço de IA do LogSentinel AI (detecção de anomalias e resumo de incidentes)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

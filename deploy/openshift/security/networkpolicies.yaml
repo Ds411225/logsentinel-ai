@@ -1,0 +1,54 @@
+# Default deny de entrada no namespace e liberações explícitas
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: logsentinel
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-same-namespace
+  namespace: logsentinel
+spec:
+  podSelector: {}
+  ingress:
+    - from:
+        - podSelector: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-monitoring-scrape
+  namespace: logsentinel
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: ai-anomaly
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-user-workload-monitoring
+      ports:
+        - port: 8000
+---
+# Fluent Bit (namespace logsentinel) publica no Kafka: tráfego interno, já liberado acima.
+# OpenShift Router acessando Kibana:
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-router-to-kibana
+  namespace: logsentinel
+spec:
+  podSelector:
+    matchLabels:
+      kibana.k8s.elastic.co/name: logs
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              network.openshift.io/policy-group: ingress
