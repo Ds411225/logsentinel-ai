@@ -1,7 +1,7 @@
 # Cluster ROSA com Hosted Control Plane (HCP), roles e OIDC criados pelo módulo oficial
 module "rosa_hcp" {
   source  = "terraform-redhat/rosa-hcp/rhcs"
-  version = "~> 1.6"
+  version = "~> 1.7"
 
   cluster_name           = var.cluster_name
   openshift_version      = var.openshift_version

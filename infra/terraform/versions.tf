@@ -3,11 +3,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.70"
+      version = ">= 6.51, < 7.0"
     }
     rhcs = {
       source  = "terraform-redhat/rhcs"
-      version = "~> 1.6"
+      version = "~> 1.7"
     }
   }
 
